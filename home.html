@@ -6,7 +6,6 @@
   <title>ANGKOT_GO – Beranda</title>
   <link rel="stylesheet" href="shared.css"/>
   <style>
-    /* ===== HOME SPECIFIC ===== */
     .dashboard-grid {
       display: grid;
       grid-template-columns: 1fr 340px;
@@ -14,7 +13,6 @@
       align-items: start;
     }
 
-    /* Stat cards row */
     .stats-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -46,7 +44,6 @@
     .stat-card .sv-num { font-size: 22px; font-weight: 800; color: var(--gray-900); font-family: var(--font-mono); }
     .stat-card .sv-label { font-size: 11.5px; color: var(--gray-400); font-weight: 500; margin-top: 1px; }
 
-    /* Map widget */
     .map-widget {
       background: white;
       border-radius: var(--radius-xl);
@@ -65,7 +62,7 @@
     }
 
     .map-area {
-      height: 280px;
+      height: 300px;
       background: #E8F0FE;
       position: relative;
       overflow: hidden;
@@ -78,7 +75,7 @@
       background-image:
         linear-gradient(rgba(30,136,229,0.07) 1px, transparent 1px),
         linear-gradient(90deg, rgba(30,136,229,0.07) 1px, transparent 1px);
-      background-size: 36px 36px;
+      background-size: 40px 40px;
     }
 
     .map-road-h {
@@ -154,7 +151,6 @@
     }
     .map-ctrl-btn:hover { background: var(--gray-100); }
 
-    /* Nearby list */
     .nearby-list { display: flex; flex-direction: column; gap: 10px; }
 
     .route-row {
@@ -180,7 +176,6 @@
     .eta-num { font-size: 22px; font-weight: 800; color: var(--blue); font-family: var(--font-mono); line-height: 1; }
     .eta-unit { font-size: 10px; color: var(--gray-400); font-weight: 500; }
 
-    /* Right sidebar */
     .right-col { display: flex; flex-direction: column; gap: 20px; }
 
     .widget-card {
@@ -201,7 +196,6 @@
 
     .widget-title { font-size: 13.5px; font-weight: 700; color: var(--gray-900); }
 
-    /* Quick info widget */
     .quick-info-list { padding: 12px; display: flex; flex-direction: column; gap: 4px; }
     .qi-item {
       display: flex;
@@ -216,7 +210,6 @@
     .qi-text { flex: 1; font-size: 13px; color: var(--gray-800); font-weight: 500; }
     .qi-val { font-size: 12px; font-weight: 700; color: var(--blue); font-family: var(--font-mono); }
 
-    /* Weather-like info */
     .info-banner {
       background: linear-gradient(135deg, var(--blue) 0%, #1565C0 100%);
       border-radius: var(--radius-xl);
@@ -309,11 +302,10 @@
 
   <!-- Main -->
   <div class="main-area">
-    <!-- Topbar -->
     <header class="topbar">
       <div>
         <div class="topbar-title">Selamat Datang 👋</div>
-        <div style="font-size:12px;color:var(--gray-400);margin-top:1px;">Rabu, 7 Mei 2025 · Manado</div>
+        <div style="font-size:12px;color:var(--gray-400);margin-top:1px;">Manado · Semua Rute Normal</div>
       </div>
       <div class="topbar-actions">
         <div class="search-input-wrap">
@@ -332,7 +324,6 @@
       </div>
     </header>
 
-    <!-- Page body -->
     <div class="page-body">
       <!-- Stats strip -->
       <div class="stats-strip">
@@ -367,7 +358,6 @@
 
       <!-- Main grid -->
       <div class="dashboard-grid">
-        <!-- Left column -->
         <div>
           <!-- Map -->
           <div class="map-widget">
@@ -379,14 +369,12 @@
               <a href="peta_rute.html" style="font-size:12.5px;color:var(--blue);font-weight:600;text-decoration:none;">Buka penuh →</a>
             </div>
             <div class="map-area">
-              <!-- Roads -->
               <div class="map-road-h" style="top:90px;"></div>
-              <div class="map-road-h" style="top:180px;"></div>
-              <div class="map-road-v" style="left:100px;"></div>
-              <div class="map-road-v" style="left:260px;"></div>
-              <div class="map-road-v" style="left:430px;"></div>
+              <div class="map-road-h" style="top:190px;"></div>
+              <div class="map-road-v" style="left:120px;"></div>
+              <div class="map-road-v" style="left:300px;"></div>
+              <div class="map-road-v" style="left:500px;"></div>
 
-              <!-- Moving van -->
               <div class="moving-van" style="top:83px;">
                 <svg width="46" height="28" viewBox="0 0 46 28" fill="none">
                   <rect x="1" y="6" width="34" height="16" rx="3" fill="#1E88E5"/>
@@ -402,31 +390,28 @@
                 </svg>
               </div>
 
-              <!-- Map pins -->
-              <div class="map-pin" style="top:36px;left:88px;" onclick="window.location.href='detail_rute.html'">
+              <div class="map-pin" style="top:40px;left:108px;" onclick="window.location.href='detail_rute.html'">
                 <div class="pin-dot" style="background:#1E88E5;"><span class="pin-inner">T12</span></div>
                 <div class="pin-shadow"></div>
               </div>
-              <div class="map-pin" style="top:60px;left:248px;" onclick="window.location.href='detail_rute.html'">
+              <div class="map-pin" style="top:64px;left:288px;" onclick="window.location.href='detail_rute.html'">
                 <div class="pin-dot" style="background:#0D47A1;"><span class="pin-inner">T05</span></div>
                 <div class="pin-shadow"></div>
               </div>
-              <div class="map-pin" style="top:110px;left:380px;" onclick="window.location.href='detail_rute.html'">
+              <div class="map-pin" style="top:120px;left:460px;" onclick="window.location.href='detail_rute.html'">
                 <div class="pin-dot" style="background:#1E88E5;"><span class="pin-inner">T07</span></div>
                 <div class="pin-shadow"></div>
               </div>
-              <div class="map-pin" style="top:140px;left:160px;">
+              <div class="map-pin" style="top:150px;left:200px;">
                 <div class="pin-dot" style="background:#10B981;"><span class="pin-inner" style="font-size:8px;">YOU</span></div>
                 <div class="pin-shadow"></div>
               </div>
 
-              <!-- Map controls -->
               <div class="map-controls">
                 <button class="map-ctrl-btn">+</button>
                 <button class="map-ctrl-btn">−</button>
               </div>
 
-              <!-- GPS btn -->
               <button style="position:absolute;left:14px;bottom:14px;width:36px;height:36px;background:white;border-radius:50%;border:none;box-shadow:var(--shadow-sm);cursor:pointer;display:flex;align-items:center;justify-content:center;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
               </button>
@@ -470,7 +455,6 @@
 
         <!-- Right column -->
         <div class="right-col">
-          <!-- Info banner -->
           <div class="info-banner">
             <div class="ib-label">Status Layanan</div>
             <div class="ib-main">🟢 Semua Rute Normal</div>
@@ -483,7 +467,6 @@
             </div>
           </div>
 
-          <!-- Quick status -->
           <div class="widget-card">
             <div class="widget-header">
               <span class="widget-title">Status Kedatangan</span>
@@ -518,7 +501,6 @@
             </div>
           </div>
 
-          <!-- Riwayat singkat -->
           <div class="widget-card">
             <div class="widget-header">
               <span class="widget-title">Perjalanan Terakhir</span>
