@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ANGKOT_GO – Akun Saya</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .akun-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Profile card */
+    .profile-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 28px;
+    }
+
+    .profile-banner {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      height: 90px;
+      position: relative;
+    }
+    .profile-banner::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 110px; height: 110px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50%;
+    }
+
+    .profile-avatar {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 4px solid white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      color: white;
+      font-weight: 800;
+      position: absolute;
+      bottom: -40px;
+      left: 20px;
+      box-shadow: 0 4px 16px rgba(30,136,229,0.3);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .profile-avatar:hover { transform: scale(1.05); }
+
+    .edit-avatar-btn {
+      position: absolute;
+      bottom: -2px; right: -2px;
+      width: 26px; height: 26px;
+      background: white;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .profile-info { padding: 52px 20px 20px; }
+    .profile-name { font-size: 20px; font-weight: 800; color: var(--gray-900); }
+    .profile-email { font-size: 13px; color: var(--gray-400); margin-top: 3px; margin-bottom: 14px; }
+
+    .points-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #FFF8E1, #FFFDE7);
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+    .points-icon { font-size: 20px; }
+    .points-num { font-size: 20px; font-weight: 800; color: #92400E; font-family: var(--font-mono); }
+    .points-label { font-size: 12px; color: #B45309; font-weight: 500; }
+
+    /* Edit form area */
+    .edit-section { padding: 16px 20px; border-top: 1px solid var(--gray-100); }
+    .edit-label { font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+    .edit-input {
+      width: 100%;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      color: var(--gray-800);
+      outline: none;
+      transition: border-color 0.18s;
+      margin-bottom: 10px;
+    }
+    .edit-input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(30,136,229,0.08); }
+
+    .save-btn {
+      width: 100%;
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 11px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .save-btn:hover { background: var(--blue-dark); }
+
+    /* Logout at bottom of card */
+    .logout-area { padding: 12px 20px 20px; }
+    .logout-btn {
+      width: 100%;
+      background: #FEF2F2;
+      color: #DC2626;
+      border: 1.5px solid #FECACA;
+      border-radius: var(--radius-full);
+      padding: 11px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .logout-btn:hover { background: #FEE2E2; border-color: #FCA5A5; }
+
+    /* Right col */
+    .menu-group { background: white; border-radius: var(--radius-xl); border: 1px solid var(--gray-200); overflow: hidden; box-shadow: var(--shadow-sm); margin-bottom: 20px; }
+    .mg-header { padding: 14px 20px; border-bottom: 1px solid var(--gray-100); font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 1px; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-bottom: 1px solid var(--gray-100);
+      text-decoration: none;
+      color: inherit;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: var(--gray-50); }
+
+    .menu-icon {
+      width: 42px; height: 42px;
+      border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-text { flex: 1; }
+    .menu-label { font-size: 14.5px; font-weight: 600; color: var(--gray-900); }
+    .menu-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .menu-arrow { color: var(--gray-300); }
+
+    .menu-badge-red {
+      background: #FEE2E2;
+      color: #DC2626;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    /* Toggle */
+    .toggle {
+      width: 46px; height: 26px;
+      background: var(--gray-200);
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    .toggle.on { background: var(--blue); }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 20px; height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: transform 0.3s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .toggle.on::after { transform: translateX(20px); }
+
+    /* Stats cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .sc-num { font-size: 26px; font-weight: 800; color: var(--gray-900); font-family: var(--font-mono); }
+    .sc-label { font-size: 11.5px; color: var(--gray-400); margin-top: 3px; }
+
+    /* History list */
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .hi-icon { width: 40px; height: 40px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .hi-info { flex: 1; }
+    .hi-route { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+    .hi-time { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .hi-status { font-size: 12px; font-weight: 600; color: #059669; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1" y="7" width="16" height="11" rx="3" fill="white"/>
+            <rect x="11" y="3" width="8" height="9" rx="3" fill="rgba(255,255,255,0.8)"/>
+            <circle cx="5" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <circle cx="14" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <rect x="17" y="10" width="3" height="2" rx="1" fill="#FFC107"/>
+          </svg>
+        </div>
+        <div><div class="logo-text">ANGKOT<span>_GO</span></div></div>
+      </div>
+      <div class="logo-sub">Aplikasi Transportasi</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a href="home.html" class="nav-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Beranda</a>
+      <a href="rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 8v5a4 4 0 0 0 4 4h1M19 16V11a4 4 0 0 0-4-4h-1"/></svg>Semua Rute</a>
+      <a href="favorit.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Favorit Saya</a>
+      <a href="peta_rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Peta Rute</a>
+      <div class="nav-section-label" style="margin-top:8px;">Komunitas</div>
+      <a href="komunitas.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Review & Ulasan<span class="nav-badge">128</span></a>
+    </nav>
+    <div class="sidebar-user">
+      <a href="akun.html" class="user-card" style="text-decoration:none;background:rgba(255,255,255,0.1);">
+        <div class="user-avatar">P</div>
+        <div><div class="user-name">Pengguna</div><div class="user-role">⭐ 120 poin</div></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">Akun Saya</div>
+    </header>
+
+    <div class="page-body">
+      <div class="akun-layout">
+        <!-- Left: Profile card -->
+        <div>
+          <div class="profile-card">
+            <div class="profile-banner" style="position:relative;">
+              <div class="profile-avatar">
+                P
+                <div class="edit-avatar-btn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-info">
+              <div class="profile-name" id="displayName">Hai, Pengguna!</div>
+              <div class="profile-email" id="displayEmail">pengguna@email.com</div>
+              <div class="points-row">
+                <span class="points-icon">⭐</span>
+                <span class="points-num" id="pointsNum">120</span>
+                <div>
+                  <div class="points-label">poin reward</div>
+                  <div style="font-size:10.5px;color:#D97706;">80 poin lagi ke level Gold</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="edit-section">
+              <div class="edit-label">Edit Profil</div>
+              <input type="text" class="edit-input" placeholder="Nama lengkap" id="inputName" value="Pengguna"/>
+              <input type="email" class="edit-input" placeholder="Email" id="inputEmail" value="pengguna@email.com"/>
+              <button class="save-btn" onclick="saveProfile()">Simpan Perubahan</button>
+            </div>
+
+            <div class="logout-area">
+              <button class="logout-btn" onclick="confirmLogout()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:6px;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Keluar dari Akun
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: menus -->
+        <div>
+          <!-- Activity stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="sc-num">12</div>
+              <div class="sc-label">Perjalanan bulan ini</div>
+            </div>
+            <div class="stat-card">
+              <div class="sc-num" style="color:var(--blue);">3</div>
+              <div class="sc-label">Rute favorit</div>
+            </div>
+            <div class="stat-card">
+              <div class="sc-num" style="color:#059669;">Rp48K</div>
+              <div class="sc-label">Estimasi hemat</div>
+            </div>
+          </div>
+
+          <!-- Aktivitas -->
+          <div class="menu-group">
+            <div class="mg-header">Aktivitas</div>
+            <a href="#" class="menu-item" onclick="showHistory(event)">
+              <div class="menu-icon" style="background:#EEF4FC;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Riwayat Perjalanan</div>
+                <div class="menu-sub">12 perjalanan bulan ini</div>
+              </div>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            <a href="#" class="menu-item">
+              <div class="menu-icon" style="background:#F0FDF4;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16A34A" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Pembayaran & Saldo</div>
+                <div class="menu-sub">Kelola metode pembayaran</div>
+              </div>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            <a href="favorit.html" class="menu-item">
+              <div class="menu-icon" style="background:#FFF7ED;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Rute Favorit Saya</div>
+                <div class="menu-sub">3 rute tersimpan</div>
+              </div>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          </div>
+
+          <!-- Pengaturan -->
+          <div class="menu-group">
+            <div class="mg-header">Pengaturan & Bantuan</div>
+            <a href="#" class="menu-item">
+              <div class="menu-icon" style="background:#F5F3FF;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Notifikasi</div>
+                <div class="menu-sub">Notifikasi kedatangan & promo</div>
+              </div>
+              <div class="toggle on" id="notifToggle" onclick="toggleNotif(event)"></div>
+            </a>
+            <a href="#" class="menu-item">
+              <div class="menu-icon" style="background:#EFF6FF;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E88E5" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Pengaturan Aplikasi</div>
+                <div class="menu-sub">Bahasa, tema, privasi</div>
+              </div>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            <a href="#" class="menu-item">
+              <div class="menu-icon" style="background:#FFF7ED;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Bantuan & FAQ</div>
+                <div class="menu-sub">Pertanyaan umum & kontak</div>
+              </div>
+              <span class="menu-badge-red">3 baru</span>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            <a href="#" class="menu-item">
+              <div class="menu-icon" style="background:#F0FDF4;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+              </div>
+              <div class="menu-text">
+                <div class="menu-label">Tentang ANGKOT_GO</div>
+                <div class="menu-sub">Versi 1.2.0 · Cek pembaruan</div>
+              </div>
+              <svg class="menu-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+          </div>
+
+          <!-- Riwayat perjalanan -->
+          <div class="menu-group" id="historySection" style="display:none;">
+            <div class="mg-header" style="display:flex;align-items:center;justify-content:space-between;">
+              Riwayat Perjalanan
+              <button onclick="document.getElementById('historySection').style.display='none'" style="background:none;border:none;cursor:pointer;color:var(--gray-400);font-size:18px;">×</button>
+            </div>
+            <div class="history-item">
+              <div class="hi-icon" style="background:#EEF4FC;"><div class="route-badge" style="font-size:10px;">T 12</div></div>
+              <div class="hi-info"><div class="hi-route">Terminal – Pasar Baru</div><div class="hi-time">Hari ini · 08:30</div></div>
+              <span class="hi-status">✓ Selesai</span>
+            </div>
+            <div class="history-item">
+              <div class="hi-icon" style="background:#EEF4FC;"><div class="route-badge" style="font-size:10px;">T 05</div></div>
+              <div class="hi-info"><div class="hi-route">Kota – Kampus</div><div class="hi-time">Kemarin · 15:20</div></div>
+              <span class="hi-status">✓ Selesai</span>
+            </div>
+            <div class="history-item">
+              <div class="hi-icon" style="background:#EEF4FC;"><div class="route-badge" style="font-size:10px;">T 07</div></div>
+              <div class="hi-info"><div class="hi-route">Stasiun – Citra Mall</div><div class="hi-time">3 hari lalu · 11:05</div></div>
+              <span class="hi-status">✓ Selesai</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function saveProfile() {
+    const name = document.getElementById('inputName').value.trim() || 'Pengguna';
+    const email = document.getElementById('inputEmail').value.trim();
+    document.getElementById('displayName').textContent = 'Hai, ' + name + '!';
+    document.getElementById('displayEmail').textContent = email;
+    const btn = event.target;
+    btn.textContent = '✓ Tersimpan!';
+    btn.style.background = '#059669';
+    setTimeout(() => { btn.textContent = 'Simpan Perubahan'; btn.style.background = ''; }, 2000);
+  }
+  function showHistory(e) {
+    e.preventDefault();
+    const s = document.getElementById('historySection');
+    s.style.display = s.style.display === 'none' ? 'block' : 'none';
+    s.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function toggleNotif(e) {
+    e.preventDefault();
+    document.getElementById('notifToggle').classList.toggle('on');
+  }
+  function confirmLogout() {
+    if (confirm('Yakin ingin keluar dari akun?')) window.location.href = 'splash.html';
+  }
+</script>
+</body>
+</html>

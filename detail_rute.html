@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ANGKOT_GO – Detail Rute T 12</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Hero banner */
+    .route-hero {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      border-radius: var(--radius-xl);
+      padding: 28px 32px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .route-hero::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 50%;
+    }
+    .route-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; right: 100px;
+      width: 160px; height: 160px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 50%;
+    }
+
+    .rh-badge-lg {
+      background: rgba(255,255,255,0.2);
+      border: 1.5px solid rgba(255,255,255,0.3);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 22px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+    }
+
+    .rh-info { flex: 1; }
+    .rh-name { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .rh-road { font-size: 13px; opacity: 0.72; margin-bottom: 12px; }
+    .rh-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rh-tag {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: var(--radius-full);
+      padding: 4px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .rh-van { flex-shrink: 0; }
+
+    /* ETA widget */
+    .eta-widget {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .eta-widget-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eta-widget-body { padding: 20px; }
+
+    .eta-main-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .eta-num-lg { font-size: 56px; font-weight: 800; color: var(--blue); line-height: 1; font-family: var(--font-mono); }
+    .eta-unit-lg { font-size: 18px; font-weight: 600; color: var(--blue); }
+    .eta-desc { font-size: 13px; color: var(--gray-400); margin-top: 4px; }
+
+    .eta-progress { height: 8px; background: var(--gray-100); border-radius: 4px; overflow: hidden; margin-bottom: 16px; }
+    .eta-fill {
+      height: 100%;
+      width: 72%;
+      background: linear-gradient(90deg, var(--blue), #42A5F5);
+      border-radius: 4px;
+      animation: prog 2s ease-in-out infinite;
+    }
+    @keyframes prog { 0%,100%{opacity:1}50%{opacity:0.7} }
+
+    /* Next arrivals */
+    .next-arrivals { display: flex; gap: 10px; }
+    .arrival-chip {
+      flex: 1;
+      background: var(--gray-50);
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .ac-num { font-size: 18px; font-weight: 800; color: var(--gray-700); font-family: var(--font-mono); }
+    .ac-label { font-size: 10.5px; color: var(--gray-400); margin-top: 2px; }
+
+    /* Stops timeline */
+    .stops-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .stops-card-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); }
+    .stops-card-body { padding: 20px 24px; }
+
+    .stop-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      position: relative;
+      padding-bottom: 26px;
+    }
+    .stop-item:last-child { padding-bottom: 0; }
+
+    .stop-ind { display: flex; flex-direction: column; align-items: center; position: relative; padding-top: 2px; }
+    .sdot { width: 16px; height: 16px; border-radius: 50%; background: var(--gray-200); border: 3px solid var(--gray-300); z-index:1; flex-shrink:0; }
+    .sdot.start { border-color: var(--blue); background: var(--blue); }
+    .sdot.middle { border-color: var(--gray-300); background: white; }
+    .sdot.end { border-color: var(--blue-dark); background: var(--blue-dark); }
+    .sline { width: 2px; background: var(--gray-200); position: absolute; top: 16px; left: 7px; height: calc(100% + 10px); }
+
+    .sinfo { flex: 1; }
+    .sname { font-size: 14.5px; font-weight: 700; color: var(--gray-900); }
+    .sdesc { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+    /* Map preview card */
+    .map-preview-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mp-header { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; }
+
+    .mini-map {
+      height: 220px;
+      background: #E8F0FE;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-map::before {
+      content:'';position:absolute;inset:0;
+      background-image: linear-gradient(rgba(30,136,229,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(30,136,229,0.07) 1px,transparent 1px);
+      background-size: 30px 30px;
+    }
+    .mroad-h { position:absolute;height:10px;background:rgba(255,255,255,0.8);left:0;right:0; }
+    .mroad-v { position:absolute;width:10px;background:rgba(255,255,255,0.8);top:0;bottom:0; }
+
+    .mp-footer { padding: 14px 20px; }
+
+    /* Info stats row */
+    .info-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .is-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--gray-200);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .is-icon { font-size: 22px; margin-bottom: 6px; }
+    .is-val { font-size: 18px; font-weight: 800; color: var(--gray-900); font-family: var(--font-mono); }
+    .is-label { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1" y="7" width="16" height="11" rx="3" fill="white"/>
+            <rect x="11" y="3" width="8" height="9" rx="3" fill="rgba(255,255,255,0.8)"/>
+            <circle cx="5" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <circle cx="14" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <rect x="17" y="10" width="3" height="2" rx="1" fill="#FFC107"/>
+          </svg>
+        </div>
+        <div><div class="logo-text">ANGKOT<span>_GO</span></div></div>
+      </div>
+      <div class="logo-sub">Aplikasi Transportasi</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a href="home.html" class="nav-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Beranda</a>
+      <a href="rute.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 8v5a4 4 0 0 0 4 4h1M19 16V11a4 4 0 0 0-4-4h-1"/></svg>Semua Rute</a>
+      <a href="favorit.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Favorit Saya</a>
+      <a href="peta_rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Peta Rute</a>
+      <div class="nav-section-label" style="margin-top:8px;">Komunitas</div>
+      <a href="komunitas.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Review & Ulasan<span class="nav-badge">128</span></a>
+    </nav>
+    <div class="sidebar-user">
+      <a href="akun.html" class="user-card" style="text-decoration:none;">
+        <div class="user-avatar">P</div>
+        <div><div class="user-name">Pengguna</div><div class="user-role">⭐ 120 poin</div></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="rute.html" style="display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--gray-100);border-radius:var(--radius-md);color:var(--gray-600);text-decoration:none;transition:all 0.15s;" onmouseover="this.style.background='var(--gray-200)'" onmouseout="this.style.background='var(--gray-100)'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </a>
+        <div>
+          <div class="topbar-title" style="font-size:15px;">Detail Rute · <span style="color:var(--blue);">T 12</span></div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="live-badge"><div class="live-dot"></div>Live Tracking Aktif</div>
+        <a href="peta_rute.html" class="btn-primary" style="text-decoration:none;font-size:13px;padding:9px 20px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+          Lihat di Peta
+        </a>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <!-- Hero -->
+      <div class="route-hero">
+        <div class="rh-badge-lg">T 12</div>
+        <div class="rh-info">
+          <div class="rh-name">Terminal – Pasar Baru</div>
+          <div class="rh-road">Jl. Merdeka – Jl. Sudirman · Kota Manado</div>
+          <div class="rh-tags">
+            <span class="rh-tag">📍 Terdekat dari kamu</span>
+            <span class="rh-tag">🏢 Terminal</span>
+            <span class="rh-tag">🛒 Pasar</span>
+            <span class="rh-tag">★ 4.6 (128 ulasan)</span>
+          </div>
+        </div>
+        <div class="rh-van">
+          <svg width="110" height="68" viewBox="0 0 110 68" fill="none">
+            <rect x="2" y="18" width="82" height="34" rx="7" fill="rgba(255,255,255,0.9)"/>
+            <rect x="54" y="6" width="30" height="28" rx="6" fill="rgba(255,255,255,0.75)"/>
+            <rect x="6" y="22" width="20" height="14" rx="2" fill="#90CAF9"/>
+            <rect x="30" y="22" width="20" height="14" rx="2" fill="#90CAF9"/>
+            <rect x="57" y="9" width="12" height="10" rx="2" fill="#90CAF9"/>
+            <rect x="73" y="9" width="9" height="10" rx="2" fill="#90CAF9"/>
+            <circle cx="22" cy="56" r="10" fill="#0D47A1"/><circle cx="22" cy="56" r="5" fill="white"/>
+            <circle cx="68" cy="56" r="10" fill="#0D47A1"/><circle cx="68" cy="56" r="5" fill="white"/>
+            <rect x="84" y="26" width="10" height="8" rx="2" fill="#FFC107"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Info stats -->
+      <div class="info-stats">
+        <div class="is-card">
+          <div class="is-icon">🚏</div>
+          <div class="is-val">4</div>
+          <div class="is-label">Total Halte</div>
+        </div>
+        <div class="is-card">
+          <div class="is-icon">⏱️</div>
+          <div class="is-val">~15</div>
+          <div class="is-label">Menit Perjalanan</div>
+        </div>
+        <div class="is-card">
+          <div class="is-icon">⭐</div>
+          <div class="is-val">4.6</div>
+          <div class="is-label">Rating Pengguna</div>
+        </div>
+      </div>
+
+      <div class="detail-layout">
+        <!-- Left -->
+        <div>
+          <!-- Stops timeline -->
+          <div class="stops-card">
+            <div class="stops-card-header">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="section-title">Daftar Halte</span>
+                <div class="live-badge" style="font-size:11px;"><div class="live-dot"></div>4 halte</div>
+              </div>
+            </div>
+            <div class="stops-card-body">
+              <div class="stop-item">
+                <div class="stop-ind"><div class="sdot start"></div><div class="sline"></div></div>
+                <div class="sinfo">
+                  <div class="sname">🏢 Terminal</div>
+                  <div class="sdesc">Pemberhentian awal · Tersedia parkir kendaraan</div>
+                </div>
+              </div>
+              <div class="stop-item">
+                <div class="stop-ind"><div class="sdot middle"></div><div class="sline"></div></div>
+                <div class="sinfo">
+                  <div class="sname">Jl. Merdeka</div>
+                  <div class="sdesc">Depan Bank BRI · ± 5 menit dari terminal</div>
+                </div>
+              </div>
+              <div class="stop-item">
+                <div class="stop-ind"><div class="sdot middle"></div><div class="sline"></div></div>
+                <div class="sinfo">
+                  <div class="sname">Simpang Lima</div>
+                  <div class="sdesc">Perempatan utama · Transfer ke T05 & T07</div>
+                </div>
+              </div>
+              <div class="stop-item">
+                <div class="stop-ind"><div class="sdot end"></div></div>
+                <div class="sinfo">
+                  <div class="sname">🛒 Pasar Baru</div>
+                  <div class="sdesc">Pemberhentian akhir · Dekat pusat perbelanjaan</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Map preview -->
+          <div class="map-preview-card">
+            <div class="mp-header">
+              <span class="section-title">Pratinjau Peta</span>
+              <a href="peta_rute.html" style="font-size:12.5px;color:var(--blue);font-weight:600;text-decoration:none;">Buka penuh →</a>
+            </div>
+            <div class="mini-map">
+              <div class="mroad-h" style="top:35%;"></div>
+              <div class="mroad-h" style="top:65%;"></div>
+              <div class="mroad-v" style="left:30%;"></div>
+              <div class="mroad-v" style="left:65%;"></div>
+              <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" viewBox="0 0 500 220" preserveAspectRatio="none">
+                <path d="M200 20 Q220 80 200 120 Q185 160 195 200" stroke="#1E88E5" stroke-width="4" fill="none" stroke-dasharray="10 5" stroke-linecap="round"/>
+                <circle cx="200" cy="20" r="6" fill="#1E88E5" stroke="white" stroke-width="2"/>
+                <circle cx="205" cy="90" r="5" fill="#1E88E5" stroke="white" stroke-width="2"/>
+                <circle cx="190" cy="200" r="8" fill="#0D47A1" stroke="white" stroke-width="3"/>
+              </svg>
+              <!-- Pin labels -->
+              <div style="position:absolute;top:8px;left:35%;background:var(--blue);color:white;padding:3px 10px;border-radius:var(--radius-full);font-size:11px;font-weight:700;">Terminal</div>
+              <div style="position:absolute;bottom:10px;left:32%;background:var(--blue-dark);color:white;padding:3px 10px;border-radius:var(--radius-full);font-size:11px;font-weight:700;">Pasar Baru</div>
+            </div>
+            <div class="mp-footer">
+              <a href="peta_rute.html" class="btn-primary" style="text-decoration:none;display:flex;justify-content:center;font-size:13px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+                Buka Peta Penuh
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: ETA -->
+        <div>
+          <!-- ETA widget -->
+          <div class="eta-widget">
+            <div class="eta-widget-header">
+              <span style="font-size:13px;font-weight:700;color:var(--gray-900);">Estimasi Kedatangan</span>
+              <div class="live-badge"><div class="live-dot"></div>Live</div>
+            </div>
+            <div class="eta-widget-body">
+              <div class="eta-main-row">
+                <div>
+                  <div>
+                    <span class="eta-num-lg" id="etaMin">2</span>
+                    <span class="eta-unit-lg"> menit</span>
+                  </div>
+                  <div class="eta-desc" id="etaSub">2 angkot berikutnya dalam antrian</div>
+                </div>
+                <svg width="80" height="50" viewBox="0 0 80 50" fill="none" style="margin-left:auto;">
+                  <rect x="1" y="13" width="60" height="24" rx="5" fill="#1E88E5"/>
+                  <rect x="38" y="5" width="23" height="21" rx="4" fill="#1565C0"/>
+                  <rect x="4" y="17" width="15" height="11" rx="2" fill="#90CAF9"/>
+                  <rect x="21" y="17" width="14" height="11" rx="2" fill="#90CAF9"/>
+                  <rect x="41" y="8" width="10" height="8" rx="1" fill="#90CAF9"/>
+                  <circle cx="16" cy="42" r="7" fill="#0D47A1"/><circle cx="16" cy="42" r="3.5" fill="white"/>
+                  <circle cx="50" cy="42" r="7" fill="#0D47A1"/><circle cx="50" cy="42" r="3.5" fill="white"/>
+                  <rect x="61" y="19" width="8" height="6" rx="2" fill="#FFC107"/>
+                </svg>
+              </div>
+              <div class="eta-progress"><div class="eta-fill"></div></div>
+              <div class="next-arrivals" style="margin-top:14px;">
+                <div class="arrival-chip">
+                  <div class="ac-num" id="a1">2</div>
+                  <div class="ac-label">menit</div>
+                </div>
+                <div class="arrival-chip">
+                  <div class="ac-num" id="a2">8</div>
+                  <div class="ac-label">menit</div>
+                </div>
+                <div class="arrival-chip">
+                  <div class="ac-num" id="a3">14</div>
+                  <div class="ac-label">menit</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review quick -->
+          <div class="card" style="padding:20px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span style="font-size:13px;font-weight:700;color:var(--gray-900);">Ulasan Pengguna</span>
+              <a href="komunitas.html" style="font-size:12px;color:var(--blue);font-weight:600;text-decoration:none;">Semua →</a>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+              <div style="font-size:44px;font-weight:800;color:var(--gray-900);font-family:var(--font-mono);line-height:1;">4.6</div>
+              <div>
+                <div style="font-size:20px;color:#FFC107;letter-spacing:2px;">★★★★★</div>
+                <div style="font-size:12px;color:var(--gray-400);margin-top:3px;">128 ulasan</div>
+              </div>
+            </div>
+            <a href="komunitas.html" class="btn-outline" style="width:100%;text-align:center;display:block;">Lihat & Tulis Ulasan</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let mins = 2;
+  setInterval(() => {
+    mins = mins > 0 ? mins - 1 : 7;
+    document.getElementById('etaMin').textContent = mins;
+    document.getElementById('a1').textContent = mins;
+    document.getElementById('a2').textContent = mins + 6;
+    document.getElementById('a3').textContent = mins + 12;
+  }, 60000);
+</script>
+</body>
+</html>

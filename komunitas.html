@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ANGKOT_GO – Komunitas & Ulasan</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .komunitas-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Rating summary card */
+    .rating-summary {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 28px;
+    }
+
+    .rating-hero {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .rating-hero::before {
+      content: '';
+      position: absolute;
+      top: -30px; right: -30px;
+      width: 120px; height: 120px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 50%;
+    }
+
+    .rh-badge {
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: var(--radius-full);
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+    .rh-number { font-size: 60px; font-weight: 800; color: white; line-height: 1; font-family: var(--font-mono); }
+    .rh-stars { font-size: 24px; color: #FFC107; margin: 8px 0; letter-spacing: 2px; }
+    .rh-count { font-size: 12.5px; color: rgba(255,255,255,0.65); }
+
+    /* Breakdown */
+    .rating-breakdown { padding: 16px 20px; border-bottom: 1px solid var(--gray-100); }
+    .rb-title { font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+
+    .star-row { display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+    .star-label { font-size:12px;font-weight:700;color:var(--gray-600);width:16px;text-align:right; }
+    .star-track { flex:1; height:7px; background:var(--gray-100); border-radius:4px; overflow:hidden; }
+    .star-fill { height:100%; background: linear-gradient(90deg, #FFC107, #FFD54F); border-radius:4px; transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+    .star-count { font-size:11px;color:var(--gray-400);width:26px;text-align:right;font-family:var(--font-mono); }
+
+    /* Write review btn */
+    .write-review-area { padding: 16px 20px; }
+
+    /* Filter sort */
+    .reviews-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .sort-select {
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gray-700);
+      background: white;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+    .sort-select:focus { border-color: var(--blue); }
+
+    /* Review card */
+    .review-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      border: 1.5px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s;
+    }
+    .review-card:hover { border-color: var(--blue-pale); box-shadow: var(--shadow-md); }
+
+    .reviewer-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .rv-name { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+    .rv-stars { color: #FFC107; font-size: 14px; margin-top: 2px; letter-spacing: 1px; }
+    .rv-time { font-size: 11.5px; color: var(--gray-400); margin-left: auto; }
+
+    .review-text { font-size: 13.5px; color: var(--gray-600); line-height: 1.65; }
+
+    .review-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .like-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-full);
+      padding: 6px 14px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-400);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .like-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-pale); }
+    .like-btn.liked { border-color: var(--blue); color: var(--blue); background: var(--blue-pale); }
+
+    .route-tag {
+      background: var(--blue-pale);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      margin-left: auto;
+    }
+
+    /* Write review modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: white;
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      width: 480px;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.28s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modalIn { from { opacity:0; transform:scale(0.92) translateY(20px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+    .modal-title { font-size: 20px; font-weight: 800; color: var(--gray-900); margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--gray-400); margin-bottom: 20px; }
+
+    .modal-stars { display:flex; gap:10px; margin-bottom:20px; }
+    .mstar {
+      font-size: 36px;
+      cursor: pointer;
+      color: var(--gray-200);
+      transition: color 0.15s, transform 0.15s;
+      line-height: 1;
+    }
+    .mstar.selected { color: #FFC107; transform: scale(1.15); }
+
+    .modal-label { font-size: 12px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+
+    .modal-textarea {
+      width: 100%;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font);
+      font-size: 14px;
+      color: var(--gray-800);
+      resize: none;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 20px;
+    }
+    .modal-textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(30,136,229,0.08); }
+
+    .modal-actions { display:flex; gap:10px; }
+    .cancel-btn {
+      flex: 1;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 13px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .cancel-btn:hover { background: var(--gray-200); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1" y="7" width="16" height="11" rx="3" fill="white"/>
+            <rect x="11" y="3" width="8" height="9" rx="3" fill="rgba(255,255,255,0.8)"/>
+            <circle cx="5" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <circle cx="14" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <rect x="17" y="10" width="3" height="2" rx="1" fill="#FFC107"/>
+          </svg>
+        </div>
+        <div><div class="logo-text">ANGKOT<span>_GO</span></div></div>
+      </div>
+      <div class="logo-sub">Aplikasi Transportasi</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a href="home.html" class="nav-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Beranda</a>
+      <a href="rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 8v5a4 4 0 0 0 4 4h1M19 16V11a4 4 0 0 0-4-4h-1"/></svg>Semua Rute</a>
+      <a href="favorit.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Favorit Saya</a>
+      <a href="peta_rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Peta Rute</a>
+      <div class="nav-section-label" style="margin-top:8px;">Komunitas</div>
+      <a href="komunitas.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Review & Ulasan<span class="nav-badge">128</span></a>
+    </nav>
+    <div class="sidebar-user">
+      <a href="akun.html" class="user-card" style="text-decoration:none;">
+        <div class="user-avatar">P</div>
+        <div><div class="user-name">Pengguna</div><div class="user-role">⭐ 120 poin</div></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">Komunitas & Ulasan</div>
+      <div class="topbar-actions">
+        <button class="btn-primary" onclick="openModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tulis Ulasan
+        </button>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="komunitas-layout">
+        <!-- Left: Rating summary -->
+        <div>
+          <div class="rating-summary">
+            <div class="rating-hero">
+              <div class="rh-badge">Rute T 12 · Terminal – Pasar Baru</div>
+              <div class="rh-number">4.6</div>
+              <div class="rh-stars">★★★★★</div>
+              <div class="rh-count">128 ulasan pengguna</div>
+            </div>
+
+            <div class="rating-breakdown">
+              <div class="rb-title">Distribusi Nilai</div>
+              <div class="star-row">
+                <span class="star-label">5</span>
+                <div class="star-track"><div class="star-fill" style="width:70%;"></div></div>
+                <span class="star-count">89</span>
+              </div>
+              <div class="star-row">
+                <span class="star-label">4</span>
+                <div class="star-track"><div class="star-fill" style="width:20%;"></div></div>
+                <span class="star-count">26</span>
+              </div>
+              <div class="star-row">
+                <span class="star-label">3</span>
+                <div class="star-track"><div class="star-fill" style="width:6%;"></div></div>
+                <span class="star-count">8</span>
+              </div>
+              <div class="star-row">
+                <span class="star-label">2</span>
+                <div class="star-track"><div class="star-fill" style="width:3%;"></div></div>
+                <span class="star-count">4</span>
+              </div>
+              <div class="star-row">
+                <span class="star-label">1</span>
+                <div class="star-track"><div class="star-fill" style="width:1%;"></div></div>
+                <span class="star-count">1</span>
+              </div>
+            </div>
+
+            <div class="write-review-area">
+              <button class="btn-primary" style="width:100%;justify-content:center;" onclick="openModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Tulis Ulasan Saya
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Reviews list -->
+        <div>
+          <div class="reviews-toolbar">
+            <span class="section-title">128 Ulasan</span>
+            <select class="sort-select" onchange="sortReviews(this.value)">
+              <option value="terbaru">Terbaru</option>
+              <option value="tertinggi">Rating Tertinggi</option>
+              <option value="terendah">Rating Terendah</option>
+              <option value="terpopuler">Terpopuler</option>
+            </select>
+          </div>
+
+          <div id="reviewsList">
+            <div class="review-card">
+              <div class="reviewer-row">
+                <div class="avatar" style="background:#1E88E5;">B</div>
+                <div>
+                  <div class="rv-name">Budi Santoso</div>
+                  <div class="rv-stars">★★★★★</div>
+                </div>
+                <div class="rv-time">2 hari lalu</div>
+              </div>
+              <div class="review-text">Angkotnya cepat dan sopirnya sangat ramah. Selalu tepat waktu dan kondisi kendaraan bersih. Sangat direkomendasikan untuk yang mau ke pasar baru!</div>
+              <div class="review-footer">
+                <button class="like-btn" onclick="toggleLike(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                  Suka (12)
+                </button>
+                <span class="route-tag">T 12</span>
+              </div>
+            </div>
+
+            <div class="review-card">
+              <div class="reviewer-row">
+                <div class="avatar" style="background:#9C27B0;">S</div>
+                <div>
+                  <div class="rv-name">Sari Dewi</div>
+                  <div class="rv-stars">★★★★☆</div>
+                </div>
+                <div class="rv-time">3 hari lalu</div>
+              </div>
+              <div class="review-text">Selalu tepat waktu, mantap! Tapi kadang penuh di jam sibuk pagi hari. Mungkin perlu tambah armada di jam 07.00-08.30.</div>
+              <div class="review-footer">
+                <button class="like-btn" onclick="toggleLike(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                  Suka (8)
+                </button>
+                <span class="route-tag">T 12</span>
+              </div>
+            </div>
+
+            <div class="review-card">
+              <div class="reviewer-row">
+                <div class="avatar" style="background:#FF5722;">D</div>
+                <div>
+                  <div class="rv-name">Doni Pratama</div>
+                  <div class="rv-stars">★★★★☆</div>
+                </div>
+                <div class="rv-time">5 hari lalu</div>
+              </div>
+              <div class="review-text">Rute ini membantu banget untuk ke kantor tiap hari. Hemat ongkos dibanding naik ojek. Sudah 3 bulan pakai ANGKOT_GO dan puas!</div>
+              <div class="review-footer">
+                <button class="like-btn" onclick="toggleLike(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                  Suka (5)
+                </button>
+                <span class="route-tag">T 12</span>
+              </div>
+            </div>
+
+            <div class="review-card">
+              <div class="reviewer-row">
+                <div class="avatar" style="background:#059669;">R</div>
+                <div>
+                  <div class="rv-name">Rina Marlina</div>
+                  <div class="rv-stars">★★★★★</div>
+                </div>
+                <div class="rv-time">1 minggu lalu</div>
+              </div>
+              <div class="review-text">Aplikasinya bagus, tracking real-time sangat membantu. Tidak perlu lama nunggu di halte karena tau angkot datang berapa menit lagi.</div>
+              <div class="review-footer">
+                <button class="like-btn liked" onclick="toggleLike(this)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+                  Suka (20)
+                </button>
+                <span class="route-tag">T 12</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="reviewModal" onclick="closeOutside(event)">
+  <div class="modal-box">
+    <div class="modal-title">Tulis Ulasan</div>
+    <div class="modal-sub">Bagikan pengalamanmu naik Rute T 12 · Terminal – Pasar Baru</div>
+    <div class="modal-label">Nilai rute ini</div>
+    <div class="modal-stars" id="modalStars">
+      <span class="mstar" onclick="setStar(1)">★</span>
+      <span class="mstar" onclick="setStar(2)">★</span>
+      <span class="mstar" onclick="setStar(3)">★</span>
+      <span class="mstar" onclick="setStar(4)">★</span>
+      <span class="mstar" onclick="setStar(5)">★</span>
+    </div>
+    <div class="modal-label">Ceritakan pengalamanmu</div>
+    <textarea class="modal-textarea" placeholder="Contoh: Sopirnya ramah, angkot bersih, tidak terlalu ngebut..." rows="4" id="reviewText"></textarea>
+    <div class="modal-actions">
+      <button class="cancel-btn" onclick="closeModal()">Batal</button>
+      <button class="btn-primary" style="flex:2;justify-content:center;" onclick="submitReview()">Kirim Ulasan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedStar = 0;
+  function openModal() { document.getElementById('reviewModal').classList.add('open'); }
+  function closeModal() {
+    document.getElementById('reviewModal').classList.remove('open');
+    selectedStar = 0;
+    document.querySelectorAll('.mstar').forEach(s => s.classList.remove('selected'));
+    document.getElementById('reviewText').value = '';
+  }
+  function closeOutside(e) { if (e.target === document.getElementById('reviewModal')) closeModal(); }
+  function setStar(n) {
+    selectedStar = n;
+    document.querySelectorAll('.mstar').forEach((s, i) => s.classList.toggle('selected', i < n));
+  }
+  function submitReview() {
+    const text = document.getElementById('reviewText').value.trim();
+    if (!selectedStar || !text) { alert('Pilih bintang dan isi ulasan dulu!'); return; }
+    const stars = '★'.repeat(selectedStar) + '☆'.repeat(5 - selectedStar);
+    const card = document.createElement('div');
+    card.className = 'review-card';
+    card.style.borderColor = '#BBF7D0';
+    card.innerHTML = `
+      <div class="reviewer-row">
+        <div class="avatar" style="background:#10B981;">A</div>
+        <div><div class="rv-name">Anda</div><div class="rv-stars">${stars}</div></div>
+        <div class="rv-time">Baru saja</div>
+      </div>
+      <div class="review-text">${text}</div>
+      <div class="review-footer">
+        <button class="like-btn" onclick="toggleLike(this)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          Suka (0)
+        </button>
+        <span class="route-tag">T 12</span>
+      </div>`;
+    document.getElementById('reviewsList').prepend(card);
+    closeModal();
+  }
+  function toggleLike(btn) {
+    btn.classList.toggle('liked');
+    const cnt = parseInt(btn.textContent.match(/\d+/)[0]);
+    btn.innerHTML = btn.innerHTML.replace(/Suka \(\d+\)/, `Suka (${btn.classList.contains('liked') ? cnt+1 : cnt-1})`);
+  }
+  function sortReviews(val) { /* client-side sort can be expanded */ }
+</script>
+</body>
+</html>

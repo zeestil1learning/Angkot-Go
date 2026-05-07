@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ANGKOT_GO – Favorit Saya</title>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .fav-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Fav cards */
+    .fav-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1.5px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.18s;
+      margin-bottom: 12px;
+    }
+    .fav-card:hover { border-color: var(--blue); box-shadow: var(--shadow-md); }
+
+    .fav-info { flex: 1; min-width: 0; }
+    .fav-name { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+    .fav-path { font-size: 12px; color: var(--gray-400); margin-top: 3px; }
+    .fav-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+
+    .fav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .go-btn {
+      background: var(--blue);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 9px 18px;
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .go-btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+
+    .remove-btn {
+      width: 36px; height: 36px;
+      background: #FEF2F2;
+      border: 1.5px solid #FECACA;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: #DC2626;
+      transition: all 0.18s;
+      font-size: 18px;
+    }
+    .remove-btn:hover { background: #FEE2E2; transform: scale(1.05); }
+
+    /* Empty state */
+    .empty-fav {
+      display: none;
+      text-align: center;
+      padding: 80px 24px;
+    }
+    .empty-icon {
+      width: 80px; height: 80px;
+      background: var(--gray-100);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+    }
+    .empty-fav h3 { font-size: 18px; font-weight: 700; color: var(--gray-800); margin-bottom: 8px; }
+    .empty-fav p { font-size: 13.5px; color: var(--gray-400); margin-bottom: 24px; }
+
+    /* Remove animation */
+    @keyframes slideOut {
+      to { opacity: 0; transform: translateX(40px); max-height: 0; margin: 0; padding: 0; overflow: hidden; }
+    }
+    .removing { animation: slideOut 0.28s ease forwards; }
+
+    /* Right sidebar widgets */
+    .widget-card {
+      background: white;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--gray-200);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .widget-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .widget-title { font-size: 13.5px; font-weight: 700; color: var(--gray-900); }
+
+    /* Tip card */
+    .tip-card {
+      background: linear-gradient(135deg, #EEF4FC 0%, #E0ECFF 100%);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      border: 1px solid #C7DCFF;
+    }
+    .tip-icon { font-size: 28px; margin-bottom: 10px; }
+    .tip-title { font-size: 14px; font-weight: 700; color: var(--blue-dark); margin-bottom: 6px; }
+    .tip-text { font-size: 12.5px; color: var(--gray-600); line-height: 1.55; }
+
+    /* Stats in sidebar */
+    .fav-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .fav-stat:last-child { border-bottom: none; }
+    .fs-label { font-size: 13px; color: var(--gray-600); font-weight: 500; }
+    .fs-val { font-size: 14px; font-weight: 700; color: var(--gray-900); font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1" y="7" width="16" height="11" rx="3" fill="white"/>
+            <rect x="11" y="3" width="8" height="9" rx="3" fill="rgba(255,255,255,0.8)"/>
+            <circle cx="5" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <circle cx="14" cy="20" r="2.5" fill="white" fill-opacity="0.9"/>
+            <rect x="17" y="10" width="3" height="2" rx="1" fill="#FFC107"/>
+          </svg>
+        </div>
+        <div><div class="logo-text">ANGKOT<span>_GO</span></div></div>
+      </div>
+      <div class="logo-sub">Aplikasi Transportasi</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Menu Utama</div>
+      <a href="home.html" class="nav-link"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Beranda</a>
+      <a href="rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M5 8v5a4 4 0 0 0 4 4h1M19 16V11a4 4 0 0 0-4-4h-1"/></svg>Semua Rute</a>
+      <a href="favorit.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Favorit Saya</a>
+      <a href="peta_rute.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>Peta Rute</a>
+      <div class="nav-section-label" style="margin-top:8px;">Komunitas</div>
+      <a href="komunitas.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Review & Ulasan<span class="nav-badge">128</span></a>
+    </nav>
+    <div class="sidebar-user">
+      <a href="akun.html" class="user-card" style="text-decoration:none;">
+        <div class="user-avatar">P</div>
+        <div><div class="user-name">Pengguna</div><div class="user-role">⭐ 120 poin</div></div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">Favorit Saya</div>
+      <div class="topbar-actions">
+        <a href="rute.html" class="btn-primary" style="text-decoration:none;font-size:13px;padding:9px 20px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Tambah Rute
+        </a>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <div class="fav-layout">
+        <!-- Left: list -->
+        <div>
+          <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+            <span class="section-title">3 Rute Tersimpan</span>
+            <button onclick="confirmClearAll()" style="background:none;border:none;font-size:12.5px;color:#DC2626;font-weight:600;cursor:pointer;font-family:var(--font);">Hapus Semua</button>
+          </div>
+
+          <div id="favList">
+            <div class="fav-card" id="fav-t12">
+              <div class="route-badge">T 12</div>
+              <div class="fav-info">
+                <div class="fav-name">Terminal – Pasar Baru</div>
+                <div class="fav-path">Jl. Merdeka – Jl. Sudirman</div>
+                <div class="fav-meta">
+                  <span style="font-size:11px;color:var(--gray-500);font-weight:500;">4 halte</span>
+                  <span style="font-size:11px;color:#FFC107;font-weight:600;">★ 4.6</span>
+                  <div class="live-badge" style="font-size:10px;padding:2px 8px;"><div class="live-dot"></div>2 menit</div>
+                </div>
+              </div>
+              <div class="fav-actions">
+                <a href="detail_rute.html" class="go-btn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  Lihat Detail
+                </a>
+                <button class="remove-btn" onclick="removeFav('fav-t12')" title="Hapus dari favorit">★</button>
+              </div>
+            </div>
+
+            <div class="fav-card" id="fav-t05">
+              <div class="route-badge">T 05</div>
+              <div class="fav-info">
+                <div class="fav-name">Kota – Kampus</div>
+                <div class="fav-path">Jl. Ahmad Yani – Jl. Diponegoro</div>
+                <div class="fav-meta">
+                  <span style="font-size:11px;color:var(--gray-500);font-weight:500;">6 halte</span>
+                  <span style="font-size:11px;color:#FFC107;font-weight:600;">★ 4.4</span>
+                  <div class="live-badge" style="font-size:10px;padding:2px 8px;"><div class="live-dot"></div>4 menit</div>
+                </div>
+              </div>
+              <div class="fav-actions">
+                <a href="detail_rute.html" class="go-btn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  Lihat Detail
+                </a>
+                <button class="remove-btn" onclick="removeFav('fav-t05')" title="Hapus dari favorit">★</button>
+              </div>
+            </div>
+
+            <div class="fav-card" id="fav-t07">
+              <div class="route-badge">T 07</div>
+              <div class="fav-info">
+                <div class="fav-name">Stasiun – Citra Mall</div>
+                <div class="fav-path">Jl. Pemuda – Jl. MT Haryono</div>
+                <div class="fav-meta">
+                  <span style="font-size:11px;color:var(--gray-500);font-weight:500;">5 halte</span>
+                  <span style="font-size:11px;color:#FFC107;font-weight:600;">★ 4.2</span>
+                  <div class="live-badge" style="font-size:10px;padding:2px 8px;"><div class="live-dot"></div>6 menit</div>
+                </div>
+              </div>
+              <div class="fav-actions">
+                <a href="detail_rute.html" class="go-btn">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  Lihat Detail
+                </a>
+                <button class="remove-btn" onclick="removeFav('fav-t07')" title="Hapus dari favorit">★</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty state -->
+          <div class="empty-fav" id="emptyFav">
+            <div class="empty-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <h3>Belum ada favorit</h3>
+            <p>Tambahkan rute yang sering kamu naiki agar mudah diakses kapan saja</p>
+            <a href="rute.html" class="btn-primary" style="text-decoration:none;">Jelajahi Rute</a>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div>
+          <!-- Stats widget -->
+          <div class="widget-card" style="margin-bottom:16px;">
+            <div class="widget-header">
+              <span class="widget-title">Statistik Perjalanan</span>
+            </div>
+            <div class="fav-stat">
+              <span class="fs-label">Total perjalanan bulan ini</span>
+              <span class="fs-val">12×</span>
+            </div>
+            <div class="fav-stat">
+              <span class="fs-label">Rute terfavorit</span>
+              <span class="fs-val">T 12</span>
+            </div>
+            <div class="fav-stat">
+              <span class="fs-label">Estimasi hemat ongkos</span>
+              <span class="fs-val" style="color:#059669;">Rp 48K</span>
+            </div>
+            <div class="fav-stat">
+              <span class="fs-label">Poin reward terkumpul</span>
+              <span class="fs-val" style="color:#FFC107;">120 ⭐</span>
+            </div>
+          </div>
+
+          <!-- Tip card -->
+          <div class="tip-card">
+            <div class="tip-icon">💡</div>
+            <div class="tip-title">Tip untuk kamu</div>
+            <div class="tip-text">Ketuk bintang ★ pada halaman Rute untuk menyimpan rute ke sini. Rute favorit memudahkan kamu melihat ETA tanpa harus mencari lagi.</div>
+            <a href="rute.html" style="display:inline-block;margin-top:14px;font-size:12.5px;font-weight:700;color:var(--blue);text-decoration:none;">Tambah lebih banyak →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function removeFav(id) {
+    const card = document.getElementById(id);
+    card.classList.add('removing');
+    setTimeout(() => { card.remove(); checkEmpty(); }, 280);
+  }
+  function checkEmpty() {
+    const cards = document.querySelectorAll('.fav-card');
+    document.getElementById('emptyFav').style.display = cards.length === 0 ? 'block' : 'none';
+  }
+  function confirmClearAll() {
+    if (confirm('Hapus semua rute favorit?')) {
+      document.querySelectorAll('.fav-card').forEach(c => c.remove());
+      checkEmpty();
+    }
+  }
+</script>
+</body>
+</html>
